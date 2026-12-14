@@ -1,0 +1,87 @@
+# Xcode project, generated with XcodeGen (`xcodegen generate` in ios/).
+# The .xcodeproj is not committed; CI generates it on a macOS runner.
+name: HangPlan
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  HangPlanCore:
+    path: HangPlanCore
+targets:
+  HangPlan:
+    type: application
+    platform: iOS
+    sources:
+      - path: HangPlan
+        excludes: ["Info.plist"]
+    dependencies:
+      - package: HangPlanCore
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(HANGPLAN_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_PREVIEWS: YES
+    info:
+      path: HangPlan/Info.plist
+      properties:
+        CFBundleDisplayName: HangPlan
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.lifestyle
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCameraUsageDescription: HangPlan uses the camera to measure your walls and photograph your art. Photos stay on this iPhone.
+        NSPhotoLibraryAddUsageDescription: HangPlan saves layout images to your photo library when you ask it to.
+        # No encryption beyond Apple's own (HTTPS isn't even used): skips the export-compliance question in TestFlight.
+        ITSAppUsesNonExemptEncryption: false
+  HangPlanTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [HangPlanTests]
+    dependencies:
+      - target: HangPlan
+      - package: HangPlanCore
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(HANGPLAN_BUNDLE_ID).tests
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+  HangPlanUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [HangPlanUITests]
+    dependencies:
+      - target: HangPlan
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: $(HANGPLAN_BUNDLE_ID).uitests
+        TEST_TARGET_NAME: HangPlan
+    configFiles:
+      Debug: Config/App.xcconfig
+      Release: Config/App.xcconfig
+schemes:
+  HangPlan:
+    build:
+      targets:
+        HangPlan: all
+    test:
+      gatherCoverageData: false
+      targets: [HangPlanTests, HangPlanUITests]

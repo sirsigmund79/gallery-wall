@@ -1,0 +1,69 @@
+name: iOS CI
+
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios-ci.yml']
+  pull_request:
+    paths: ['ios/**', '.github/workflows/ios-ci.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core-linux:
+    name: Core logic (Linux)
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path ios/HangPlanCore
+
+  app:
+    name: App build + tests (iOS simulator)
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Generate project
+        run: |
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Pick an iPhone simulator
+        id: sim
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          c=[x for r,ds in d.items() if 'iOS' in r for x in ds if x['name'].startswith('iPhone 17')] or [x for r,ds in d.items() if 'iOS' in r for x in ds if x['name'].startswith('iPhone')]
+          print(c[-1]['udid'])")
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+      - name: Build and test
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project ios/HangPlan.xcodeproj -scheme HangPlan \
+            -destination "id=${{ steps.sim.outputs.id }}" \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/xcodebuild.log" | grep -E "error:|warning: .*deprecated|Test (Case|Suite|run)|✔|✘|passed|failed|BUILD" || true
+          grep -q "TEST SUCCEEDED" "$RUNNER_TEMP/xcodebuild.log"
+      - name: Export screenshots
+        if: always()
+        run: |
+          mkdir -p screenshots
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path screenshots || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: screenshots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: xcodebuild-log
+          path: ${{ runner.temp }}/xcodebuild.log

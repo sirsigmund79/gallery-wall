@@ -367,3 +367,27 @@ Deviations from the spec (`docs/SPEC.md`), and choices the spec left open. Newes
   panel fill, a 500-input property test with random TVs/furniture/windows, plus the earlier
   1,000-input test. e2e: tag the TV ("TV?" one-tap) and a window, apply a suggestion, check the
   saved layout in IndexedDB.
+
+## Native iPhone app (SwiftUI + ARKit), built without a Mac
+
+- **Owner's choice:** a native SwiftUI rewrite (not a web wrapper) using iOS 26 Liquid Glass and
+  the HIG, with Measure-app-style ARKit measuring (LiDAR used automatically where present). The web
+  app stays as the reference implementation; its pure logic and tests are ported 1:1.
+- **Layout:** `ios/project.yml` (XcodeGen: the `.xcodeproj` is generated in CI, never committed),
+  `ios/HangPlanCore` (Swift package, Foundation only: builds and tests on Linux), `ios/HangPlan`
+  (app), unit + UI test targets.
+- **Minimum iOS 26** (iPhone 11 and newer) for Liquid Glass and current APIs without
+  availability branches. Swift tools 6.2 (Xcode 26). iPhone only, portrait, for now.
+- **Tests:** Swift Testing for logic, XCUITest for a screen tour that attaches screenshots,
+  exported as a CI artifact for design review.
+- **CI (`ios-ci.yml`):** Linux job `swift test` in the official `swift:6.2-noble` container; macOS
+  job (`macos-26`, newest Xcode 26) generates the project and runs all tests on an iPhone 17
+  simulator (falling back to any iPhone), `CODE_SIGNING_ALLOWED=NO`.
+- **TestFlight (`testflight.yml`):** manual or `ios-v*` tag, `testflight` environment with a
+  required reviewer, repository-guarded. Cloud-managed signing: `-allowProvisioningUpdates` with an
+  App Store Connect API key (Admin), so no certificates or profiles are stored anywhere. The key
+  comes from secrets, is written to the runner's temp dir, and is deleted afterwards. Build number =
+  run number. `ITSAppUsesNonExemptEncryption = false` skips the export-compliance prompt.
+- **Local toolchain:** a personal cloud environment `gallery-wall` allows `download.swift.org`, so
+  Swift 6.2.3 runs in the dev container for core tests (SwiftUI/ARKit can't build on Linux; those
+  are verified on CI).

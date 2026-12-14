@@ -1,0 +1,5 @@
+// Placeholders only. Real values are passed on the xcodebuild command line by
+// the TestFlight workflow, from GitHub repository variables/secrets.
+// Never put a team ID, key or certificate in this repository.
+HANGPLAN_BUNDLE_ID = com.example.hangplan
+DEVELOPMENT_TEAM =
