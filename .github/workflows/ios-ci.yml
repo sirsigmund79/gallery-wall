@@ -56,6 +56,16 @@ jobs:
         run: |
           mkdir -p screenshots
           xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path screenshots || true
+      - name: Print screenshots into the log (small JPEGs, for review where artifacts can't be downloaded)
+        if: always()
+        run: |
+          find screenshots -name '*.png' | sort | while read -r f; do
+            sips -Z 900 -s format jpeg -s formatOptions 70 "$f" --out "$f.jpg" >/dev/null
+            echo "@@SHOT $(basename "$f")"
+            base64 -i "$f.jpg" | tr -d '\n'
+            echo
+            echo "@@END"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
