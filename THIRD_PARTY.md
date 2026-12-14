@@ -40,3 +40,13 @@ Snippets copied from other projects are listed here with their source and licens
   multiple pieces; no code copied.
 - Pinch-zoom in `src/features/editor/WallCanvas.tsx` follows Konva's "Multi-touch scale stage"
   demo (MIT); rewritten, no code copied.
+
+## iOS app (ios/)
+
+No third-party packages: Apple frameworks only (SwiftUI, SwiftData, ARKit, Vision, Core Image, PDFKit).
+
+- `ios/HangPlanCore/Sources/HangPlanCore/Arrange/MaxRects.swift` implements the MaxRects
+  bin-packing algorithm (Best Short Side Fit) from Jukka Jylänki, "A Thousand Ways to Pack the Bin"
+  (public domain), which is also the basis of the MIT-licensed `maxrects-packer` used by the web
+  app. Written from the published algorithm; no code copied.
+- Build tooling (CI only, not shipped): XcodeGen (MIT), installed with Homebrew on the macOS runner.
