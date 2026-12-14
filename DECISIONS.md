@@ -391,3 +391,10 @@ Deviations from the spec (`docs/SPEC.md`), and choices the spec left open. Newes
 - **Local toolchain:** a personal cloud environment `gallery-wall` allows `download.swift.org`, so
   Swift 6.2.3 runs in the dev container for core tests (SwiftUI/ARKit can't build on Linux; those
   are verified on CI).
+- **Stage status:** 1 (pipeline + shell) ✅, 2 (core port: 42 Swift tests) ✅, 3 (art library:
+  SwiftData, form, photos, search/filter) ✅. All verified on CI (iOS 26 simulator, Xcode 26).
+  Stage 4 started: `WallCapture` (AR camera pose + intrinsics + wall plane → exact image ↔
+  wall-mm homography, floor line, face-on rectification plan), tested with synthetic angled and
+  rolled cameras (a 36 × 80 in door is measured exactly with no reference).
+- **CI screenshots** are printed into the job log as small JPEGs: artifact downloads go to rotating
+  Azure storage hosts the dev environment can't reach.

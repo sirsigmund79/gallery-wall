@@ -3,6 +3,9 @@
 > **Now becoming a native iPhone app** (SwiftUI + ARKit) in [`ios/`](ios/). See
 > [`docs/ios-setup.md`](docs/ios-setup.md) to get it on your iPhone with TestFlight, no Mac needed.
 > The web app below remains the reference implementation.
+>
+> iOS progress: app shell (Liquid Glass tabs), core logic ported (42 Swift tests), art library
+> done; AR wall measuring (Measure-app style) in progress.
 
 A mobile-first PWA for planning wall-art arrangements from real photos and real dimensions.
 Local-first: no account, no backend, photos never leave the device. No generative AI imagery.
